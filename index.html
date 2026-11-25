@@ -544,7 +544,8 @@ footer { font-size: 0.8rem; color: var(--muted); padding-bottom: 16px; max-width
 .arch-day .st { font-size: 0.78rem; font-weight: 700; min-height: 1.3em; }
 .arch-day .st.won { color: var(--accent); }
 .arch-day .st.lost { color: var(--danger); }
-.arch-day.won { border-color: var(--accent); }
+.arch-day.won { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.arch-day.lost { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 17%, var(--surface)); }
 .arch-day:active, .mode-card:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
 /* Outros modos em cartões */
 .mode-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -2462,7 +2463,7 @@ function renderArch() {
   const tiles = [];
   for (let n = today().n - 1; n >= 1; n--) {
     const D = dayOf(n), st = archStatus(D.key, archHard);
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'arch-day' + (st.k === 'won' ? ' won' : '');
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'arch-day' + (st.k === 'won' || st.k === 'lost' ? ' ' + st.k : '');
     const cv = document.createElement('canvas'); cv.className = 'sprite'; cv.width = 16; cv.height = 16;
     let P = archListed(n, archHard) ? puzzleFromList(V, archListed(n, archHard)) : null;
     if (!P) P = makePuzzle(V, D.key, NO_MODS);
@@ -3218,7 +3219,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-11-15 21:03';
+const BUILD = '2026-11-26 03:56';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

@@ -103,7 +103,7 @@
   --ink: #1c2620;
   --muted: #5a6a5f;
   --line: #c6d2c2;
-  --accent: #4a8526;
+  --accent: #4a8526; --love: #ff6f91;
   --accent-ink: #ffffff;
   --danger: #b4432f;
   --near: #d9a514;
@@ -262,25 +262,22 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
 .slime:hover { border-color: var(--ink); }
 .slime[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: var(--well); }
 .slime.focus { outline: 3px dashed var(--ink); outline-offset: 5px; } /* na cor do texto: no verde, sumia na borda do escolhido */
-/* pais do slime tocado: brilho verde em volta (o tocado tem o tracejado; o escolhido pra cruzar, a borda cheia) */
-.slime.parent { border-color: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 65%, transparent); }
-.slime.parent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--accent) 65%, transparent); }
+/* pais do slime tocado: brilho rosa em volta, a cor dos corações que descem deles (o tocado tem o tracejado; o escolhido pra cruzar, a borda verde e a bolinha) */
+.slime.parent { border-color: var(--love); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--love) 65%, transparent); }
+.slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--love) 65%, transparent); }
 /* escolhido pra cruzar: a bolinha com 1 ou 2 no canto, que nenhuma outra marca do cartão (pais, quase, tocado) imita; o fundo tingido forte apagava o tracejado do tocado e saiu */
 .slime .pickno { position: absolute; top: -11px; left: -11px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--surface); font-weight: 700; font-size: 0.85rem; line-height: 20px; text-align: center; pointer-events: none; animation: pickno 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
 @keyframes pickno { 0% { transform: scale(0); } 100% { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .slime .pickno { animation: none; } }
-/* pais do slime tocado: algo sai de cada pai e corre pela árvore até o filhote (jogadores não sabiam quais eram os pais,
-   e etiqueta com palavra esbarrava no gênero). Em teste, três jeitos, trocados pelo botão que só aparece nos endereços de teste */
+/* pais do slime tocado: um coração sai de cada pai e desce pela árvore até o filhote (jogadores não sabiam quais eram os pais,
+   e etiqueta com palavra esbarrava no gênero; das três animações testadas em 2026-12-01, ele escolheu os corações) */
 .ofx { position: absolute; left: 0; top: 0; z-index: 60; pointer-events: none; visibility: hidden; }
-canvas.sprite.ofx.ghost { width: 30px; height: 30px; opacity: 0.85; animation: none; }
-.ofx.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px 4px color-mix(in srgb, var(--accent) 70%, transparent); }
-.ofx.trail { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); opacity: 0.7; visibility: visible; transition: opacity 0.5s ease-out; }
-.ofx.oheart { color: #ff6f91; font-size: 20px; line-height: 20px; width: 20px; height: 20px; text-align: center; }
-.anim-switch { position: fixed; right: 8px; bottom: 110px; z-index: 70; border: 1.5px dashed var(--ink); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; }
+.ofx.oheart { color: var(--love); font-size: 20px; line-height: 20px; width: 20px; height: 20px; text-align: center; }
 .tut-card { position: relative; }
 .tut-tree { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .tut-tree .xnode { position: static; height: 22px; }
 button.tut-card.kid:hover { border-color: var(--ink); }
+.tut-card.par { border-color: var(--love); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--love) 65%, transparent); }
 .slime canvas { width: 44px; height: 44px; display: block; }
 .slime .lab { font-weight: 700; font-size: 0.98rem; line-height: 1.1; }
 .slime .mark { font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.2; white-space: nowrap; color: var(--muted); }
@@ -300,8 +297,8 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 .slime.fresh.near { animation: pop 650ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both, nearflash 0.9s ease-in-out 1; }
 @keyframes nearflash { 0%, 100% { box-shadow: 0 0 0 2px var(--near); } 50% { box-shadow: 0 0 0 3px var(--near), 0 0 16px 4px var(--near); } }
 @media (prefers-reduced-motion: reduce) { .slime.fresh.near { animation: none; } }
-/* pai que também está a um traço do alvo: fica a borda amarela, e o brilho verde dos pais vem por fora */
-.slime.near.parent, .slime.fresh.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px var(--accent), 0 0 16px 6px color-mix(in srgb, var(--accent) 60%, transparent); animation-name: none; }
+/* pai que também está a um traço do alvo: fica a borda amarela, e o brilho rosa dos pais vem por fora */
+.slime.near.parent, .slime.fresh.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px var(--love), 0 0 16px 6px color-mix(in srgb, var(--love) 60%, transparent); animation-name: none; }
 /* balão de "!" que sai do cartão do filhote quase certo, junto com o susto, e some */
 .balao { position: absolute; top: -30px; left: 50%; background: #ffffff; color: #1a1c2c; border: 2px solid #1a1c2c; border-radius: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1; padding: 3px 9px 4px; pointer-events: none; opacity: 0; animation: balao 1.3s ease-out both; z-index: 3; }
 .balao::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; background: #ffffff; border-right: 2px solid #1a1c2c; border-bottom: 2px solid #1a1c2c; transform: translateX(-50%) rotate(45deg); }
@@ -2036,8 +2033,6 @@ function renderTree() {
   }
 }
 
-const ORIGIN_ANIMS = ['desce', 'luz', 'coracao'];
-let originAnim = ORIGIN_ANIMS.includes(load('slime-anim-pais')) ? load('slime-anim-pais') : 'desce';
 function playOrigin(parents, node, kid, kidSprite) {
   if (!kid || !parents.length) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -2048,7 +2043,6 @@ function playOrigin(parents, node, kid, kidSprite) {
   const svg = document.createElementNS(NS, 'svg');
   svg.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;overflow:hidden';
   document.body.append(svg);
-  const kind = originAnim;
   let left = parents.length;
   parents.forEach((P, i) => {
     const pr = box(P.el), st = { x: pr.l + pr.w / 2, y: pr.t + pr.h * 0.45 };
@@ -2058,31 +2052,19 @@ function playOrigin(parents, node, kid, kidSprite) {
     path.setAttribute('d', 'M' + st.x + ' ' + st.y + ' C' + st.x + ' ' + m1 + ' ' + mid.x + ' ' + m1 + ' ' + mid.x + ' ' + mid.y + ' C' + mid.x + ' ' + m2 + ' ' + end.x + ' ' + m2 + ' ' + end.x + ' ' + end.y);
     svg.append(path);
     const L = path.getTotalLength();
-    let el, w;
-    if (kind === 'desce') { el = sprite(P.p); el.classList.add('ofx', 'ghost'); w = 30; }
-    else if (kind === 'luz') { el = document.createElement('div'); el.className = 'ofx dot'; w = 12; }
-    else { el = document.createElement('div'); el.className = 'ofx oheart'; el.textContent = '♥'; w = 20; }
+    const el = document.createElement('div'), w = 20;
+    el.className = 'ofx oheart'; el.textContent = '♥';
     el.setAttribute('aria-hidden', 'true');
     document.body.append(el);
     const dur = Math.min(1500, 650 + L * 0.9), t0 = performance.now() + 180 + i * 90;
-    let lastTrail = 0;
     const step = now => {
       const t = Math.max(0, Math.min(1, (now - t0) / dur));
       const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
       const pt = path.getPointAtLength(L * e);
-      let sc = 1, dx = 0;
-      if (kind === 'coracao') { sc = t < 0.15 ? t / 0.15 : t > 0.9 ? (1 - t) / 0.1 * 0.6 + 0.4 : 1; dx = Math.sin(t * Math.PI * 4) * 5; }
-      if (kind === 'desce') sc = t > 0.85 ? 1 - (t - 0.85) / 0.15 * 0.5 : 1;
+      /* cresce ao sair do pai, desce balançando e encolhe ao entrar no filhote */
+      const sc = t < 0.15 ? t / 0.15 : t > 0.9 ? (1 - t) / 0.1 * 0.6 + 0.4 : 1, dx = Math.sin(t * Math.PI * 4) * 5;
       el.style.transform = 'translate(' + (pt.x - w / 2 + dx) + 'px,' + (pt.y - w / 2) + 'px) scale(' + sc + ')';
       el.style.visibility = now >= t0 ? 'visible' : 'hidden';
-      if (kind === 'luz' && now >= t0 && now - lastTrail > 35) {
-        lastTrail = now;
-        const tr8 = document.createElement('div'); tr8.className = 'ofx trail';
-        tr8.style.transform = 'translate(' + (pt.x - 3.5) + 'px,' + (pt.y - 3.5) + 'px)';
-        document.body.append(tr8);
-        requestAnimationFrame(() => { tr8.style.opacity = '0'; });
-        setTimeout(() => tr8.remove(), 600);
-      }
       if (t < 1) { requestAnimationFrame(step); return; }
       el.remove();
       if (--left === 0) {
@@ -2094,14 +2076,6 @@ function playOrigin(parents, node, kid, kidSprite) {
     };
     requestAnimationFrame(step);
   });
-}
-/* só nos endereços de teste: botão pra trocar a animação dos pais */
-if (/\.slime-cross\.pages\.dev$|^localhost$|^127\./.test(location.hostname) || location.protocol === 'file:') {
-  const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'anim-switch';
-  const names = { desce: '1 · pais descem', luz: '2 · luz nas linhas', coracao: '3 · corações' };
-  const upd = () => { sw.textContent = 'Animação ' + names[originAnim]; };
-  sw.addEventListener('click', () => { originAnim = ORIGIN_ANIMS[(ORIGIN_ANIMS.indexOf(originAnim) + 1) % ORIGIN_ANIMS.length]; store('slime-anim-pais', originAnim); upd(); });
-  upd(); document.body.append(sw);
 }
 
 function renderNoteBar() {
@@ -3143,7 +3117,7 @@ function renderTut() {
     const top = tEl('div', 'tut-row'), parEls = [];
     [[S.parents[0], 'A', true], [S.parents[1], 'B', true], [S.other, 'C', false]].forEach(([sl, l, isPar]) => {
       const c = tutCard(sl, { label: l });
-      if (isPar) parEls.push({ el: c, p: tPhen(sl) });
+      if (isPar) { parEls.push({ el: c, p: tPhen(sl) }); if (tutKid !== null) c.classList.add('par'); }
       top.append(c);
     });
     const node = tEl('div', 'xnode' + (tutKid !== null ? ' hot' : ''), 'A × B');
@@ -3355,7 +3329,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-01 02:01';
+const BUILD = '2026-12-01 02:09';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

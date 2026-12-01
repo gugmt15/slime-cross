@@ -273,6 +273,12 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
    e etiqueta com palavra esbarrava no gênero; das três animações testadas em 2026-12-01, ele escolheu os corações) */
 .ofx { position: absolute; left: 0; top: 0; z-index: 60; pointer-events: none; visibility: hidden; }
 .ofx.oheart { color: var(--love); font-size: 20px; line-height: 20px; width: 20px; height: 20px; text-align: center; }
+/* em teste (modo "marcas"): pai de um escolhido ganha embaixo um coração com o número dele, ♥1 ou ♥2 (♥1 2 se for dos dois).
+   O coração já quer dizer "pai" pela animação, o número diz de qual escolhido, e não tem palavra nem gênero */
+.pmark { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--love); color: #1a1c2c; border: 2px solid var(--surface); border-radius: 99px; padding: 0 6px; font-size: 0.72rem; font-weight: 700; line-height: 16px; white-space: nowrap; pointer-events: none; animation: pmark 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes pmark { 0% { transform: translateX(-50%) scale(0); } 100% { transform: translateX(-50%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .pmark { animation: none; } }
+.pais-switch { position: fixed; right: 8px; bottom: 110px; z-index: 70; border: 1.5px dashed var(--ink); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; }
 .tut-card { position: relative; }
 .tut-tree { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .tut-tree .xnode { position: static; height: 22px; }
@@ -1882,6 +1888,14 @@ function makeCard(c) {
   if (G.justPicked === c.id) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0s, 0.5s'; }
   else if (G.parentHop && G.parentHop.has(c.id)) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0.12s, 0.62s'; } /* os pais pulam junto, um instante depois */ /* o pulo começa na hora do toque */
   b.append(sp);
+  if (PAIS_MODO === 'marcas' && G.status === 'playing') {
+    const of = G.sel.map((sid, k) => { const sc = C(sid); return sc && sc.parents && sc.parents.includes(c.id) ? k + 1 : 0; }).filter(Boolean);
+    if (of.length) {
+      const pm = document.createElement('span'); pm.className = 'pmark'; pm.setAttribute('aria-hidden', 'true'); pm.textContent = '♥' + of.join(' ');
+      if (!(G.justPicked && G.sel.indexOf(G.justPicked) + 1 === of[of.length - 1])) pm.style.animation = 'none'; /* só a marca nova cresce */
+      b.append(pm);
+    }
+  }
   if (G.sel.includes(c.id)) {
     const n = document.createElement('span'); n.className = 'pickno'; n.setAttribute('aria-hidden', 'true'); n.textContent = G.sel.indexOf(c.id) + 1;
     if (G.justPicked !== c.id) n.style.animation = 'none'; /* só a bolinha nova aparece crescendo; a que já estava não pisca a cada redesenho */
@@ -2033,6 +2047,14 @@ function renderTree() {
   }
 }
 
+/* em teste: "coracoes" é o que está no ar no dev (brilho rosa e corações ao tocar); "marcas" soma a isso o ♥1/♥2 nos pais dos escolhidos */
+var PAIS_MODO = load('slime-pais-modo') === 'marcas' ? 'marcas' : 'coracoes';
+if (/\.slime-cross\.pages\.dev$|^localhost$|^127\./.test(location.hostname) || location.protocol === 'file:') {
+  const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'pais-switch';
+  const upd = () => { sw.textContent = PAIS_MODO === 'marcas' ? 'Pais: B · ♥1 ♥2' : 'Pais: A · só corações'; };
+  sw.addEventListener('click', () => { PAIS_MODO = PAIS_MODO === 'marcas' ? 'coracoes' : 'marcas'; store('slime-pais-modo', PAIS_MODO); upd(); if (typeof render === 'function' && G && G.P) render(); });
+  upd(); document.body.append(sw);
+}
 function playOrigin(parents, node, kid, kidSprite) {
   if (!kid || !parents.length) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3329,7 +3351,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-01 02:09';
+const BUILD = '2026-12-01 18:18';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

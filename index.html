@@ -2441,6 +2441,7 @@ function toggle(id) {
   G.parentHop = new Set((C(id) && C(id).parents) || []);
   if (G.status !== 'playing' || !canBreed(id)) {
     G.sel = G.sel.filter(s => s !== id);
+    PAR_AT = performance.now(); /* fim de partida, slime morto ou cansado: tocar mostra os pais, e o rosa acende de novo */
     render();
     G.parentHop = null;
     if (G.status === 'playing') $('msg').textContent = G.dead.has(id) ? tr('m_dead', { x: lab(id) }) : tr('m_tired', { x: lab(id), n: AGE_LIMIT });
@@ -3413,7 +3414,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 17:35';
+const BUILD = '2026-12-03 17:39';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

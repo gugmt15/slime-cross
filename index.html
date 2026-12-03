@@ -333,7 +333,7 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 .ui-verde .slime.parent { border-color: var(--accent); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent) 55%, transparent); animation: none; }
 .ui-verde .slime.parent[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--ink), 0 0 10px 3px color-mix(in srgb, var(--accent) 55%, transparent); }
 .ui-verde .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px color-mix(in srgb, var(--accent) 80%, transparent); animation: none; }
-.ui-verde .links path.kin { stroke: var(--accent); stroke-opacity: 0.6; animation-iteration-count: 3; }
+.ui-verde .links path.kin { stroke: var(--accent); stroke-opacity: 1; stroke-width: 3; animation: none; } /* fio forte e parado, como era a linha acesa até 2026-11-26 (pedido dele) */
 .ui-verde .xnode.kin { background: var(--accent); color: var(--accent-ink); }
 .ui-switch { position: fixed; right: 8px; bottom: 110px; z-index: 70; border: 1.5px dashed #1a1c2c; color: #1a1c2c; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; }
 /* balão de "!" que sai do cartão do filhote quase certo, junto com o susto, e some */
@@ -3382,7 +3382,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 10:35';
+const BUILD = '2026-12-03 10:36';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

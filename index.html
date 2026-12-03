@@ -261,10 +261,15 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
 .tree-canvas .slime { position: absolute; width: 80px; }
 .slime:hover { border-color: var(--ink); }
 .slime[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: var(--well); }
-.slime.focus { outline: 3px dashed var(--accent); outline-offset: 5px; }
+.slime.focus { outline: 3px dashed var(--ink); outline-offset: 5px; } /* na cor do texto: no verde, sumia na borda do escolhido */
 /* pais do slime tocado: brilho verde em volta (o tocado tem o tracejado; o escolhido pra cruzar, a borda cheia) */
 .slime.parent { border-color: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 65%, transparent); }
 .slime.parent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--accent) 65%, transparent); }
+/* escolhido pra cruzar: a bolinha com 1 ou 2 no canto, na ordem da escolha, que nenhuma outra marca do cartão (pais, quase, tocado) imita.
+   Antes só a borda verde marcava, igual ao brilho dos pais, e não dava pra saber se o toque tinha escolhido (2026-12-01) */
+.slime .pickno { position: absolute; top: -11px; left: -11px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--surface); font-weight: 700; font-size: 0.85rem; line-height: 20px; text-align: center; pointer-events: none; animation: pickno 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
+@keyframes pickno { 0% { transform: scale(0); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .slime .pickno { animation: none; } }
 .slime canvas { width: 44px; height: 44px; display: block; }
 .slime .lab { font-weight: 700; font-size: 0.98rem; line-height: 1.1; }
 .slime .mark { font-family: var(--font-mono); font-size: 0.7rem; line-height: 1.2; white-space: nowrap; color: var(--muted); }
@@ -1869,6 +1874,11 @@ function makeCard(c) {
   if (G.justPicked === c.id) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0s, 0.5s'; }
   else if (G.parentHop && G.parentHop.has(c.id)) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0.12s, 0.62s'; } /* os pais pulam junto, um instante depois */ /* o pulo começa na hora do toque */
   b.append(sp);
+  if (G.sel.includes(c.id)) {
+    const n = document.createElement('span'); n.className = 'pickno'; n.setAttribute('aria-hidden', 'true'); n.textContent = G.sel.indexOf(c.id) + 1;
+    if (G.justPicked !== c.id) n.style.animation = 'none'; /* só a bolinha nova aparece crescendo; a que já estava não pisca a cada redesenho */
+    b.append(n);
+  }
   const l = document.createElement('span'); l.className = 'lab'; l.textContent = lab(c.id); b.append(l);
   const mk = G.marks[c.id] || {};
   if (EASY) {
@@ -3219,7 +3229,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-11-26 03:56';
+const BUILD = '2026-12-03 09:50';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

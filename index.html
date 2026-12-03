@@ -261,7 +261,11 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
 .tree-canvas .slime { position: absolute; width: 80px; }
 .slime:hover { border-color: var(--ink); }
 .slime[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: var(--well); }
-.slime.focus { outline: 3px dashed var(--ink); outline-offset: 5px; } /* na cor do texto: no verde, sumia na borda do escolhido */
+/* slime tocado: tracejado na cor do texto (no verde, sumia na borda do escolhido), girando em volta do cartão, pedido dele em 2026-12-03 */
+.slime .ants { position: absolute; left: -7px; top: -7px; width: calc(100% + 14px); height: calc(100% + 14px); overflow: visible; pointer-events: none; z-index: 2; }
+.slime .ants rect { fill: none; stroke: var(--ink); stroke-width: 3; stroke-dasharray: 3.2 2.4; animation: ants 0.9s linear infinite; }
+@keyframes ants { to { stroke-dashoffset: -5.6; } }
+@media (prefers-reduced-motion: reduce) { .slime .ants rect { animation: none; } }
 /* pais do slime tocado: brilho rosa em volta, a cor dos corações que descem deles (o tocado tem o tracejado; o escolhido pra cruzar, a borda verde e a bolinha) */
 .slime.parent { border-color: var(--love); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--love) 65%, transparent); }
 .slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--love) 65%, transparent); }
@@ -1896,6 +1900,12 @@ function makeCard(c) {
       b.append(pm);
     }
   }
+  if (G.focus === c.id) {
+    const NS = 'http://www.w3.org/2000/svg', ants = document.createElementNS(NS, 'svg'), r = document.createElementNS(NS, 'rect');
+    ants.setAttribute('class', 'ants'); ants.setAttribute('aria-hidden', 'true');
+    r.setAttribute('width', '100%'); r.setAttribute('height', '100%'); r.setAttribute('rx', '11'); r.setAttribute('pathLength', '100');
+    ants.append(r); b.append(ants);
+  }
   if (G.sel.includes(c.id)) {
     const n = document.createElement('span'); n.className = 'pickno'; n.setAttribute('aria-hidden', 'true'); n.textContent = G.sel.indexOf(c.id) + 1;
     if (G.justPicked !== c.id) n.style.animation = 'none'; /* só a bolinha nova aparece crescendo; a que já estava não pisca a cada redesenho */
@@ -3351,7 +3361,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-01 18:18';
+const BUILD = '2026-12-03 09:52';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

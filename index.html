@@ -316,14 +316,15 @@ button.tut-card.kid:hover { border-color: var(--ink); }
    ui-agora: o que estava no dev (tracejado girando, pais e linhas pulsando sem parar, corações, pulo dos pais).
    ui-antes: como era até 2026-11-26 (sem bolinha, tracejado verde parado, pais com brilho verde, sem corações).
    ui-calma: a proposta da IA pra poluir menos: sem tracejado (a bolinha diz quem está escolhido), os pais são os do último
-   escolhido, rosa pulsa três vezes e fica leve e parado, sem pulo dos pais, só as linhas dos pais acendem (em rosa). */
+   escolhido, quadrado dos pais aceso em rosa e parado, linhas dos pais em rosa pulsando três vezes, sem pulo dos pais. */
 .ui-antes .slime.focus { outline: 3px dashed var(--accent); outline-offset: 5px; }
 .ui-antes .slime.parent { border-color: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 65%, transparent); animation: none; }
 .ui-antes .slime.parent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--accent) 65%, transparent); }
 .ui-antes .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px var(--accent), 0 0 16px 6px color-mix(in srgb, var(--accent) 60%, transparent); animation: none; }
-.ui-calma .slime.parent { border-color: color-mix(in srgb, var(--love) 55%, var(--line)); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--love) 25%, transparent); animation-iteration-count: 3; }
+/* na calma, o quadrado dos pais fica aceso em rosa, parado (pedido dele: sem piscar); só as linhas pulsam três vezes */
+.ui-calma .slime.parent { border-color: color-mix(in srgb, var(--love) 80%, var(--line)); box-shadow: 0 0 7px 1px color-mix(in srgb, var(--love) 35%, transparent); animation: none; }
 .ui-calma .slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 6px 1px color-mix(in srgb, var(--love) 25%, transparent); }
-.ui-calma .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 4px color-mix(in srgb, var(--love) 55%, transparent); animation-iteration-count: 3; }
+.ui-calma .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px color-mix(in srgb, var(--love) 75%, transparent); animation: none; }
 .ui-calma .links path.kin { stroke-opacity: 0.6; animation-iteration-count: 3; }
 .xnode.kin { background: var(--love); color: #1a1c2c; }
 .ui-switch { position: fixed; right: 8px; bottom: 110px; z-index: 70; border: 1.5px dashed #1a1c2c; color: #1a1c2c; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; }
@@ -3372,7 +3373,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 10:24';
+const BUILD = '2026-12-03 10:29';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

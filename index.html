@@ -1489,7 +1489,9 @@ function today() {
 function load(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
 /* EM TESTE: versão da tela de jogo (ver o comentário ui-agora / ui-antes / ui-calma no CSS) */
-var UI_MODE = ['antes', 'agora', 'calma', 'verde'].includes(load('slime-ui-modo')) ? load('slime-ui-modo') : 'calma';
+/* no ar fica a calma verde, escolhida por ele em 2026-12-03; as outras só existem nos endereços de teste, pelo botão */
+var UI_TEST = /\.slime-cross\.pages\.dev$|^localhost$|^127\./.test(location.hostname) || location.protocol === 'file:';
+var UI_MODE = UI_TEST && ['antes', 'agora', 'calma', 'verde'].includes(load('slime-ui-modo')) ? load('slime-ui-modo') : 'verde';
 function UI_CALMO() { return UI_MODE === 'calma' || UI_MODE === 'verde'; }
 document.documentElement.classList.add('ui-' + UI_MODE);
 const SAVE = 'slime-dia4:';
@@ -3414,7 +3416,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 17:39';
+const BUILD = '2026-12-03 17:46';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

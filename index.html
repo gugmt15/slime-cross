@@ -271,8 +271,11 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
 @keyframes ants { to { stroke-dashoffset: -5.6; } }
 @media (prefers-reduced-motion: reduce) { .slime .ants rect { animation: none; } }
 /* pais do slime tocado: brilho rosa em volta, a cor dos corações que descem deles (o tocado tem o tracejado; o escolhido pra cruzar, a borda verde e a bolinha) */
-.slime.parent { border-color: color-mix(in srgb, var(--love) 60%, var(--line)); box-shadow: 0 0 7px 1px color-mix(in srgb, var(--love) 30%, transparent); }
-.slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 8px 2px color-mix(in srgb, var(--love) 30%, transparent); }
+/* pais do slime tocado: a borda rosa acende e apaga no mesmo ritmo das linhas que ligam eles ao filhote (constante distraía, 2026-12-03) */
+.slime.parent { border-color: color-mix(in srgb, var(--love) 60%, var(--line)); animation: kinbox 1.8s ease-in-out infinite; }
+@keyframes kinbox { 0%, 100% { border-color: color-mix(in srgb, var(--love) 25%, var(--line)); box-shadow: 0 0 0 0 transparent; } 50% { border-color: color-mix(in srgb, var(--love) 85%, var(--line)); box-shadow: 0 0 8px 2px color-mix(in srgb, var(--love) 40%, transparent); } }
+.slime.parent[aria-pressed="true"] { border-color: var(--accent); animation-name: kinsel; }
+@keyframes kinsel { 0%, 100% { box-shadow: 0 0 0 2px var(--accent); } 50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--love) 70%, transparent), 0 0 10px 4px color-mix(in srgb, var(--love) 35%, transparent); } }
 /* escolhido pra cruzar: a bolinha com 1 ou 2 no canto, que nenhuma outra marca do cartão (pais, quase, tocado) imita; o fundo tingido forte apagava o tracejado do tocado e saiu */
 .slime .pickno { position: absolute; top: -11px; left: -11px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--surface); font-weight: 700; font-size: 0.85rem; line-height: 20px; text-align: center; pointer-events: none; animation: pickno 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
 @keyframes pickno { 0% { transform: scale(0); } 100% { transform: scale(1); } }
@@ -281,12 +284,6 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
    e etiqueta com palavra esbarrava no gênero; das três animações testadas em 2026-12-01, ele escolheu os corações) */
 .ofx { position: absolute; left: 0; top: 0; z-index: 60; pointer-events: none; visibility: hidden; }
 .ofx.oheart { color: var(--love); font-size: 20px; line-height: 20px; width: 20px; height: 20px; text-align: center; }
-/* em teste (modo "marcas"): pai de um escolhido ganha embaixo um coração com o número dele, ♥1 ou ♥2 (♥1 2 se for dos dois).
-   O coração já quer dizer "pai" pela animação, o número diz de qual escolhido, e não tem palavra nem gênero */
-.pmark { position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--love); color: #1a1c2c; border: 2px solid var(--surface); border-radius: 99px; padding: 0 6px; font-size: 0.72rem; font-weight: 700; line-height: 16px; white-space: nowrap; pointer-events: none; animation: pmark 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
-@keyframes pmark { 0% { transform: translateX(-50%) scale(0); } 100% { transform: translateX(-50%) scale(1); } }
-@media (prefers-reduced-motion: reduce) { .pmark { animation: none; } }
-.pais-switch { position: fixed; right: 8px; bottom: 110px; z-index: 70; border: 1.5px dashed var(--ink); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; }
 .tut-card { position: relative; }
 .tut-tree { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .tut-tree .xnode { position: static; height: 22px; }
@@ -311,8 +308,10 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 .slime.fresh.near { animation: pop 650ms cubic-bezier(0.2, 0.9, 0.3, 1.25) both, nearflash 0.9s ease-in-out 1; }
 @keyframes nearflash { 0%, 100% { box-shadow: 0 0 0 2px var(--near); } 50% { box-shadow: 0 0 0 3px var(--near), 0 0 16px 4px var(--near); } }
 @media (prefers-reduced-motion: reduce) { .slime.fresh.near { animation: none; } }
-/* pai que também está a um traço do alvo: fica a borda amarela, e o brilho rosa dos pais vem por fora */
-.slime.near.parent, .slime.fresh.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 8px 3px color-mix(in srgb, var(--love) 35%, transparent); animation-name: none; }
+/* pai que também está a um traço do alvo: fica a borda amarela, e o rosa dos pais pulsa num anel por fora */
+.slime.near.parent, .slime.fresh.near.parent { border-color: var(--near); animation: kinnear 1.8s ease-in-out infinite; }
+@keyframes kinnear { 0%, 100% { box-shadow: 0 0 0 2px var(--near); } 50% { box-shadow: 0 0 0 2px var(--near), 0 0 0 5px color-mix(in srgb, var(--love) 80%, transparent), 0 0 10px 5px color-mix(in srgb, var(--love) 40%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .slime.parent, .slime.near.parent, .slime.fresh.near.parent { animation: none; border-color: var(--love); } }
 /* balão de "!" que sai do cartão do filhote quase certo, junto com o susto, e some */
 .balao { position: absolute; top: -30px; left: 50%; background: #ffffff; color: #1a1c2c; border: 2px solid #1a1c2c; border-radius: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1; padding: 3px 9px 4px; pointer-events: none; opacity: 0; animation: balao 1.3s ease-out both; z-index: 3; }
 .balao::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; background: #ffffff; border-right: 2px solid #1a1c2c; border-bottom: 2px solid #1a1c2c; transform: translateX(-50%) rotate(45deg); }
@@ -1896,14 +1895,6 @@ function makeCard(c) {
   if (G.justPicked === c.id) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0s, 0.5s'; }
   else if (G.parentHop && G.parentHop.has(c.id)) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0.12s, 0.62s'; } /* os pais pulam junto, um instante depois */ /* o pulo começa na hora do toque */
   b.append(sp);
-  if (PAIS_MODO === 'marcas' && G.status === 'playing') {
-    const of = G.sel.map((sid, k) => { const sc = C(sid); return sc && sc.parents && sc.parents.includes(c.id) ? k + 1 : 0; }).filter(Boolean);
-    if (of.length) {
-      const pm = document.createElement('span'); pm.className = 'pmark'; pm.setAttribute('aria-hidden', 'true'); pm.textContent = '♥' + of.join(' ');
-      if (!(G.justPicked && G.sel.indexOf(G.justPicked) + 1 === of[of.length - 1])) pm.style.animation = 'none'; /* só a marca nova cresce */
-      b.append(pm);
-    }
-  }
   if (G.focus === c.id) {
     const NS = 'http://www.w3.org/2000/svg', ants = document.createElementNS(NS, 'svg'), r = document.createElementNS(NS, 'rect');
     ants.setAttribute('class', 'ants'); ants.setAttribute('aria-hidden', 'true');
@@ -2063,14 +2054,6 @@ function renderTree() {
   }
 }
 
-/* em teste: "coracoes" é o que está no ar no dev (brilho rosa e corações ao tocar); "marcas" soma a isso o ♥1/♥2 nos pais dos escolhidos */
-var PAIS_MODO = load('slime-pais-modo') === 'marcas' ? 'marcas' : 'coracoes';
-if (/\.slime-cross\.pages\.dev$|^localhost$|^127\./.test(location.hostname) || location.protocol === 'file:') {
-  const sw = document.createElement('button'); sw.type = 'button'; sw.className = 'pais-switch';
-  const upd = () => { sw.textContent = PAIS_MODO === 'marcas' ? 'Pais: B · ♥1 ♥2' : 'Pais: A · só corações'; };
-  sw.addEventListener('click', () => { PAIS_MODO = PAIS_MODO === 'marcas' ? 'coracoes' : 'marcas'; store('slime-pais-modo', PAIS_MODO); upd(); if (typeof render === 'function' && G && G.P) render(); });
-  upd(); document.body.append(sw);
-}
 function playOrigin(parents, node, kid, kidSprite) {
   if (!kid || !parents.length) return;
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -3367,7 +3350,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 10:00';
+const BUILD = '2026-12-03 10:05';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

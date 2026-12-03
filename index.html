@@ -2398,6 +2398,7 @@ function animateCross(a, b) {
   const before = new Set(fresh);
   doCross(a, b, false);
   G.sel = [];
+  G.focus = null; /* depois de cruzar, o tracejado do tocado e o rosa dos pais somem: a escolha acabou (2026-12-03) */
   const born = [...fresh].filter(id => !before.has(id));
   const last = G.crosses[G.crosses.length - 1];
   const winIdx = last.kids.findIndex(id => match(G.V, C(id).p, G.P.target));
@@ -3350,7 +3351,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 10:05';
+const BUILD = '2026-12-03 10:06';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

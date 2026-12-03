@@ -330,9 +330,10 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 /* ui-verde ("calma verde"): a calma com os pais no verde do Slime Cross (quadrado aceso, linhas e nó), corações rosa,
    e o escolhido com a borda verde e a bolinha 1/2 (pedido dele: o verde é a identidade do jogo) */
 /* escolhido: borda verde, como sempre foi (ele preferiu ao branco, 2026-12-03); a bolinha 1/2 separa dos pais */
-.ui-verde .slime.parent { border-color: var(--accent); box-shadow: 0 0 10px 2px color-mix(in srgb, var(--accent) 55%, transparent); animation: none; }
-.ui-verde .slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 10px 3px color-mix(in srgb, var(--accent) 55%, transparent); }
-.ui-verde .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px color-mix(in srgb, var(--accent) 80%, transparent); animation: none; }
+/* borda dos pais em rosa, a cor dos corações (pedido dele, 2026-12-03); linhas e nó seguem verdes */
+.ui-verde .slime.parent { border-color: var(--love); box-shadow: 0 0 8px 1px color-mix(in srgb, var(--love) 40%, transparent); animation: none; }
+.ui-verde .slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px color-mix(in srgb, var(--love) 80%, transparent); }
+.ui-verde .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px color-mix(in srgb, var(--love) 80%, transparent); animation: none; }
 .ui-verde .links path.kin { stroke: var(--accent); stroke-opacity: 1; stroke-width: 3; animation: none; } /* fio forte e parado, como era a linha acesa até 2026-11-26 (pedido dele) */
 .ui-verde .xnode.kin { background: var(--accent); color: var(--accent-ink); }
 .ui-verde .slime.near[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--near); }
@@ -3386,7 +3387,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 17:23';
+const BUILD = '2026-12-03 17:26';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

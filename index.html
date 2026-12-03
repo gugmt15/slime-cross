@@ -334,6 +334,14 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 .ui-verde .slime.parent { border-color: var(--love); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--love) 65%, transparent); animation: none; } /* o brilho espalhado que o verde tinha antes, agora em rosa */
 .ui-verde .slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--love) 65%, transparent); }
 .ui-verde .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 14px 5px color-mix(in srgb, var(--love) 70%, transparent); animation: none; }
+/* o rosa dos pais dura uns 2 segundos depois de escolher o filhote e se apaga (pedido dele, 2026-12-03); as linhas verdes ficam.
+   O atraso negativo vem do JS (PAR_AT), pra um redesenho no meio não recomeçar a contagem */
+.ui-verde .slime.parent { animation: parfade 2.6s ease-in forwards; }
+.ui-verde .slime.parent[aria-pressed="true"] { animation: parfadesel 2.6s ease-in forwards; }
+.ui-verde .slime.near.parent { animation: parfadenear 2.6s ease-in forwards; }
+@keyframes parfade { 0%, 75% { border-color: var(--love); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--love) 65%, transparent); } 100% { border-color: var(--line); box-shadow: 0 0 0 0 transparent; } }
+@keyframes parfadesel { 0%, 75% { box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--love) 65%, transparent); } 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 0 transparent; } }
+@keyframes parfadenear { 0%, 75% { box-shadow: 0 0 0 2px var(--near), 0 0 14px 5px color-mix(in srgb, var(--love) 70%, transparent); } 100% { box-shadow: 0 0 0 2px var(--near), 0 0 0 0 transparent; } }
 .ui-verde .links path.kin { stroke: var(--accent); stroke-opacity: 1; stroke-width: 3; animation: none; } /* fio forte e parado, como era a linha acesa até 2026-11-26 (pedido dele) */
 .ui-verde .xnode.kin { background: var(--accent); color: var(--accent-ink); }
 .ui-verde .slime.near[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--near); }
@@ -1862,6 +1870,7 @@ function birthIdx(c) { return BIRTH.has(c.id) ? BIRTH.get(c.id) : (c.idx || 0); 
 /* relógio de cada slime: HOP guarda quando o pulo começou; BOB0 guarda quando o balanço está na fase zero
    (sem pulo, vem do hash do slime; depois de um pulo, é o fim do pulo, porque o pulo termina na pose de início do balanço) */
 const HOP = new Map(), BOB0 = new Map(), HOP_MS = 500;
+let PAR_AT = 0; /* quando os pais atuais foram mostrados: o rosa da calma verde se apaga a partir daí */
 function startHop(id, at) {
   const h = HOP.get(id);
   if (h !== undefined && at < h + HOP_MS) return; /* já está pulando: deixa terminar em vez de recomeçar */
@@ -1888,7 +1897,7 @@ function makeCard(c) {
   }
   b.className = 'slime' + (fresh.has(c.id) ? ' fresh' : '') + (match(V, c.p, t) ? ' hit' : '') + (c.parents && !dead && !match(V, c.p, t) && isNear(V, c.p, t) ? ' near' : '') + (dead ? ' dead' : tired ? ' tired' : '') + (G.focus === c.id ? ' focus' : '');
   const fc = G.focus && C(G.focus);
-  if (fc && fc.parents && fc.parents.includes(c.id)) b.classList.add('parent');
+  if (fc && fc.parents && fc.parents.includes(c.id)) { b.classList.add('parent'); b.style.animationDelay = (-(performance.now() - PAR_AT) / 1000).toFixed(3) + 's'; }
   if (fresh.has(c.id) && match(V, c.p, t)) b.classList.add('winner');
   b.style.height = cardH() + 'px';
   b.setAttribute('aria-pressed', G.sel.includes(c.id) ? 'true' : 'false');
@@ -2441,7 +2450,7 @@ function toggle(id) {
   if (i >= 0) G.sel.splice(i, 1);
   else { if (G.sel.length === 2) G.sel.shift(); G.sel.push(id); G.justPicked = id; }
   /* na calma, os pais mostrados são os do último escolhido; desmarcar não solta corações */
-  if (UI_CALMO()) { G.focus = G.sel.length ? G.sel[G.sel.length - 1] : null; if (i >= 0) G.parentHop = null; }
+  if (UI_CALMO()) { const f0 = G.focus; G.focus = G.sel.length ? G.sel[G.sel.length - 1] : null; if (i >= 0) G.parentHop = null; else PAR_AT = performance.now(); if (G.focus !== f0 && i >= 0) PAR_AT = performance.now(); }
   render();
   G.justPicked = null;
   G.parentHop = null;
@@ -3404,7 +3413,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 17:31';
+const BUILD = '2026-12-03 17:35';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

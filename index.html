@@ -312,6 +312,21 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 .slime.near.parent, .slime.fresh.near.parent { border-color: var(--near); animation: kinnear 1.8s ease-in-out infinite; }
 @keyframes kinnear { 0%, 100% { box-shadow: 0 0 0 2px var(--near); } 50% { box-shadow: 0 0 0 2px var(--near), 0 0 0 5px color-mix(in srgb, var(--love) 80%, transparent), 0 0 10px 5px color-mix(in srgb, var(--love) 40%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .slime.parent, .slime.near.parent, .slime.fresh.near.parent { animation: none; border-color: var(--love); } }
+/* EM TESTE (2026-12-03): três versões da tela de jogo, trocadas na hora pelo botão que só aparece nos endereços de teste.
+   ui-agora: o que estava no dev (tracejado girando, pais e linhas pulsando sem parar, corações, pulo dos pais).
+   ui-antes: como era até 2026-11-26 (sem bolinha, tracejado verde parado, pais com brilho verde, sem corações).
+   ui-calma: a proposta da IA pra poluir menos: sem tracejado (a bolinha diz quem está escolhido), os pais são os do último
+   escolhido, rosa pulsa três vezes e fica leve e parado, sem pulo dos pais, só as linhas dos pais acendem (em rosa). */
+.ui-antes .slime.focus { outline: 3px dashed var(--accent); outline-offset: 5px; }
+.ui-antes .slime.parent { border-color: var(--accent); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--accent) 65%, transparent); animation: none; }
+.ui-antes .slime.parent[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--accent) 65%, transparent); }
+.ui-antes .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px var(--accent), 0 0 16px 6px color-mix(in srgb, var(--accent) 60%, transparent); animation: none; }
+.ui-calma .slime.parent { border-color: color-mix(in srgb, var(--love) 55%, var(--line)); box-shadow: 0 0 6px 1px color-mix(in srgb, var(--love) 25%, transparent); animation-iteration-count: 3; }
+.ui-calma .slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 6px 1px color-mix(in srgb, var(--love) 25%, transparent); }
+.ui-calma .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 4px color-mix(in srgb, var(--love) 55%, transparent); animation-iteration-count: 3; }
+.ui-calma .links path.kin { stroke-opacity: 0.6; animation-iteration-count: 3; }
+.xnode.kin { background: var(--love); color: #1a1c2c; }
+.ui-switch { position: fixed; right: 8px; bottom: 110px; z-index: 70; border: 1.5px dashed #1a1c2c; color: #1a1c2c; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; }
 /* balão de "!" que sai do cartão do filhote quase certo, junto com o susto, e some */
 .balao { position: absolute; top: -30px; left: 50%; background: #ffffff; color: #1a1c2c; border: 2px solid #1a1c2c; border-radius: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1; padding: 3px 9px 4px; pointer-events: none; opacity: 0; animation: balao 1.3s ease-out both; z-index: 3; }
 .balao::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; background: #ffffff; border-right: 2px solid #1a1c2c; border-bottom: 2px solid #1a1c2c; transform: translateX(-50%) rotate(45deg); }
@@ -1454,6 +1469,9 @@ function today() {
 }
 function load(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
 function store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sem armazenamento: segue sem salvar */ } }
+/* EM TESTE: versão da tela de jogo (ver o comentário ui-agora / ui-antes / ui-calma no CSS) */
+var UI_MODE = ['antes', 'agora', 'calma'].includes(load('slime-ui-modo')) ? load('slime-ui-modo') : 'calma';
+document.documentElement.classList.add('ui-' + UI_MODE);
 const SAVE = 'slime-dia4:';
 const STATS = 'slime-stats3';
 /* normal e difícil do desafio do dia são desafios separados: cada um tem o seu jogo salvo e a sua estatística */
@@ -1893,15 +1911,15 @@ function makeCard(c) {
   if (dph === 'blow') { sp.classList.add('voa'); sp.style.animationDuration = ''; sp.style.animationDelay = ''; }
   if (gone) b.classList.add('levado');
   if (G.justPicked === c.id) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0s, 0.5s'; }
-  else if (G.parentHop && G.parentHop.has(c.id)) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0.12s, 0.62s'; } /* os pais pulam junto, um instante depois */ /* o pulo começa na hora do toque */
+  else if (UI_MODE !== 'calma' && G.parentHop && G.parentHop.has(c.id)) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0.12s, 0.62s'; } /* os pais pulam junto, um instante depois */ /* o pulo começa na hora do toque */
   b.append(sp);
-  if (G.focus === c.id) {
+  if (UI_MODE === 'agora' && G.focus === c.id) {
     const NS = 'http://www.w3.org/2000/svg', ants = document.createElementNS(NS, 'svg'), r = document.createElementNS(NS, 'rect');
     ants.setAttribute('class', 'ants'); ants.setAttribute('aria-hidden', 'true');
     r.setAttribute('width', '100%'); r.setAttribute('height', '100%'); r.setAttribute('rx', '11'); r.setAttribute('pathLength', '100');
     ants.append(r); b.append(ants);
   }
-  if (G.sel.includes(c.id)) {
+  if (UI_MODE !== 'antes' && G.sel.includes(c.id)) {
     const n = document.createElement('span'); n.className = 'pickno'; n.setAttribute('aria-hidden', 'true'); n.textContent = G.sel.indexOf(c.id) + 1;
     if (G.justPicked !== c.id) n.style.animation = 'none'; /* só a bolinha nova aparece crescendo; a que já estava não pisca a cada redesenho */
     b.append(n);
@@ -2001,8 +2019,9 @@ function renderTree() {
   svg.setAttribute('viewBox', '0 0 ' + gw + ' ' + gh); svg.setAttribute('aria-hidden', 'true');
   const hotCross = new Set();
   G.crosses.forEach((cr, i) => { if (relevant.has(cr.a) || relevant.has(cr.b) || cr.kids.some(k => relevant.has(k))) hotCross.add('x' + i); });
+  if (UI_MODE === 'calma') hotCross.clear(); /* na calma só as linhas dos pais acendem, em rosa */
   const calm = [], hot = [];
-  const fkc = G.focus && C(G.focus) && C(G.focus).parents ? G.crosses.find(cr => cr.kids.includes(G.focus)) : null;
+  const fkc = UI_MODE !== 'antes' && G.focus && C(G.focus) && C(G.focus).parents ? G.crosses.find(cr => cr.kids.includes(G.focus)) : null;
   const kin = [];
   const link = (x1, y1, x2, y2, isHot, isKin) => {
     const my = (y1 + y2) / 2;
@@ -2021,7 +2040,7 @@ function renderTree() {
   G.crosses.forEach(cr => cr.kids.forEach((k, i) => BIRTH.set(k, i)));
   xn.forEach(n => {
     const x = document.createElement('div');
-    x.className = 'xnode' + (hotCross.has(n.id) ? ' hot' : ''); x.dataset.i = n.i;
+    x.className = 'xnode' + (hotCross.has(n.id) ? ' hot' : '') + (UI_MODE === 'calma' && fkc && G.crosses[n.i] === fkc ? ' kin' : ''); x.dataset.i = n.i;
     x.style.left = (n.cx - n.w / 2) + 'px'; x.style.top = (n.cy - XH / 2) + 'px';
     x.style.width = n.w + 'px'; x.style.height = XH + 'px';
     x.textContent = n.text; x.title = n.text;
@@ -2046,7 +2065,7 @@ function renderTree() {
   /* toque num filhote: a animação sai dos pais e chega nele */
   const fk = G.parentHop && G.parentHop.size && G.focus && C(G.focus);
   const ci = fk && fk.parents ? G.crosses.findIndex(cr => cr.kids.includes(fk.id)) : -1;
-  if (ci >= 0) {
+  if (ci >= 0 && UI_MODE !== 'antes') {
     const q = id => canvas.querySelector('.slime[data-id="' + CSS.escape(id) + '"]');
     const kidEl = q(fk.id);
     const par = fk.parents.map(id => ({ el: q(id), p: C(id).p })).filter(x => x.el);
@@ -2389,6 +2408,8 @@ function toggle(id) {
   const i = G.sel.indexOf(id);
   if (i >= 0) G.sel.splice(i, 1);
   else { if (G.sel.length === 2) G.sel.shift(); G.sel.push(id); G.justPicked = id; }
+  /* na calma, os pais mostrados são os do último escolhido; desmarcar não solta corações */
+  if (UI_MODE === 'calma') { G.focus = G.sel.length ? G.sel[G.sel.length - 1] : null; if (i >= 0) G.parentHop = null; }
   render();
   G.justPicked = null;
   G.parentHop = null;
@@ -2398,7 +2419,7 @@ function animateCross(a, b) {
   const before = new Set(fresh);
   doCross(a, b, false);
   G.sel = [];
-  G.focus = null; /* depois de cruzar, o tracejado do tocado e o rosa dos pais somem: a escolha acabou (2026-12-03) */
+  if (UI_MODE !== 'antes') G.focus = null; /* depois de cruzar, o tracejado do tocado e o rosa dos pais somem: a escolha acabou (2026-12-03) */
   const born = [...fresh].filter(id => !before.has(id));
   const last = G.crosses[G.crosses.length - 1];
   const winIdx = last.kids.findIndex(id => match(G.V, C(id).p, G.P.target));
@@ -3351,7 +3372,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 10:10';
+const BUILD = '2026-12-03 10:24';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });
@@ -3377,16 +3398,21 @@ function boot(data) {
 boot({});
 </script>
 <script>
-/* só nos endereços de teste: botão pra comparar com a versão de antes das mudanças de seleção e de pais
-   (a de 2026-11-26, commit 16011ae, guardada em antes.html). Sai quando ele decidir. */
+/* EM TESTE, só nos endereços de teste: botão que troca a versão da tela de jogo na hora, sem sair da partida */
 (function () {
   if (!/\.slime-cross\.pages\.dev$|^localhost$|^127\./.test(location.hostname) && location.protocol !== 'file:') return;
-  const antes = /\/antes(\.html)?$/.test(location.pathname);
-  const a = document.createElement('a');
-  a.href = (antes ? '/' : '/antes.html') + location.search;
-  a.textContent = antes ? 'Versão: ANTES · trocar' : 'Versão: AGORA · trocar';
-  a.style.cssText = 'position:fixed;right:8px;bottom:110px;z-index:70;border:1.5px dashed #1a1c2c;background:' + (antes ? '#e6c04a' : '#8cc35a') + ';color:#1a1c2c;border-radius:8px;padding:6px 10px;font:700 13px system-ui,sans-serif;text-decoration:none';
-  document.body.append(a);
+  const order = ['calma', 'agora', 'antes'], names = { calma: 'UI: calma', agora: 'UI: agora', antes: 'UI: antes' }, colors = { calma: '#f2a7bb', agora: '#8cc35a', antes: '#e6c04a' };
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ui-switch';
+  const upd = () => { b.textContent = names[UI_MODE] + ' · trocar'; b.style.background = colors[UI_MODE]; };
+  b.addEventListener('click', () => {
+    document.documentElement.classList.remove('ui-' + UI_MODE);
+    UI_MODE = order[(order.indexOf(UI_MODE) + 1) % order.length];
+    document.documentElement.classList.add('ui-' + UI_MODE);
+    store('slime-ui-modo', UI_MODE); upd();
+    if (UI_MODE === 'calma' && G && G.sel) G.focus = G.sel.length ? G.sel[G.sel.length - 1] : null;
+    if (G && G.P && !$('view-game').hidden) render();
+  });
+  upd(); document.body.append(b);
 })();
 </script>
 </body>

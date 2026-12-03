@@ -369,7 +369,7 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 @keyframes pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 /* slime escolhido: dá um pulinho achatando, e depois volta a balançar */
 .slime canvas.sprite.pick { animation: pick 0.5s ease-out 1, bob 1.4s ease-in-out 0.5s infinite; }
-@keyframes pick { 0% { transform: scale(1.16, 0.84); } 40% { transform: translateY(-8px) scale(0.92, 1.1); } 70% { transform: translateY(0) scale(1.08, 0.92); } 100% { transform: translateY(0) scale(1); } }
+@keyframes pick { 0% { transform: scale(1.16, 0.84); } 40% { transform: translateY(-8px) scale(0.92, 1.1); } 70% { transform: translateY(0) scale(1.1, 0.9); } 100% { transform: translateY(0) scale(1.07, 0.93); } } /* termina na pose de início do bob */
 @media (prefers-reduced-motion: reduce) { .slime canvas.sprite.pick { animation: none; } }
 canvas.sprite.winged { width: auto !important; }
 canvas.sprite { image-rendering: pixelated; image-rendering: crisp-edges; animation: bob 1.4s ease-in-out infinite; transform-origin: 50% 100%; }
@@ -1859,6 +1859,18 @@ function celebrate(card) {
 /* ordem em que cada filhote nasce: a da posição na tela, da esquerda pra direita (a árvore às vezes inverte a ninhada) */
 let BIRTH = new Map();
 function birthIdx(c) { return BIRTH.has(c.id) ? BIRTH.get(c.id) : (c.idx || 0); }
+/* relógio de cada slime: HOP guarda quando o pulo começou; BOB0 guarda quando o balanço está na fase zero
+   (sem pulo, vem do hash do slime; depois de um pulo, é o fim do pulo, porque o pulo termina na pose de início do balanço) */
+const HOP = new Map(), BOB0 = new Map(), HOP_MS = 500;
+function startHop(id, at) {
+  const h = HOP.get(id);
+  if (h !== undefined && at < h + HOP_MS) return; /* já está pulando: deixa terminar em vez de recomeçar */
+  HOP.set(id, at); BOB0.set(id, at + HOP_MS);
+}
+function bobDelay(id, dur, phase, now) {
+  const t0 = BOB0.has(id) ? BOB0.get(id) : phase * 1000, d = (now - t0) / 1000;
+  return d >= 0 ? -(d % dur) : -d; /* negativo: já está no meio do balanço; positivo: o balanço começa quando o pulo acabar */
+}
 function makeCard(c) {
   const V = G.V, t = G.P.target;
   const b = document.createElement('button');
@@ -1900,7 +1912,13 @@ function makeCard(c) {
   const ph = hashStr(c.id), dur = 1.2 + (ph % 7) * 0.07, phase = -((ph >>> 3) % 97) / 97 * dur;
   /* a fase segue o relógio: quando a árvore é redesenhada (escolher, desmarcar), o slime continua o balanço de onde estava,
      em vez de voltar ao começo e dar um tranco (2026-12-03) */
-  const bobDur = isSad && !fresh.has(c.id) ? dur * 1.8 : dur, bobAt = -(((performance.now() / 1000) - phase) % bobDur);
+  const now = performance.now(), bobDur = isSad && !fresh.has(c.id) ? dur * 1.8 : dur;
+  /* pulo: começa ao ser escolhido (ou, fora da calma, nos pais, um instante depois) e, se a árvore for redesenhada no meio,
+     continua de onde estava até o fim; depois o balanço recomeça do ponto em que o pulo termina */
+  if (G.justPicked === c.id) startHop(c.id, now);
+  else if (!UI_CALMO() && G.parentHop && G.parentHop.has(c.id)) startHop(c.id, now + 120);
+  const hopStart = HOP.get(c.id), hopping = hopStart !== undefined && now < hopStart + HOP_MS;
+  const bobAt = bobDelay(c.id, bobDur, phase, now);
   if (!(fresh.has(c.id) && isWin)) { sp.style.animationDuration = bobDur.toFixed(2) + 's'; sp.style.animationDelay = bobAt.toFixed(3) + 's'; }
   /* filhote que nasce a um traço do alvo leva um susto: pula com cara de surpresa e depois volta ao normal */
   if (fresh.has(c.id) && c.parents && !isWin && isNear(V, c.p, t)) {
@@ -1925,8 +1943,7 @@ function makeCard(c) {
   if (dph === 'spin') { sp.classList.add('tonto'); sp.style.animationDuration = ''; sp.style.animationDelay = ''; }
   if (dph === 'blow') { sp.classList.add('voa'); sp.style.animationDuration = ''; sp.style.animationDelay = ''; }
   if (gone) b.classList.add('levado');
-  if (G.justPicked === c.id) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0s, 0.5s'; }
-  else if (!UI_CALMO() && G.parentHop && G.parentHop.has(c.id)) { sp.classList.add('pick'); sp.style.animationDuration = '0.5s, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = '0.12s, 0.62s'; } /* os pais pulam junto, um instante depois */ /* o pulo começa na hora do toque */
+  if (hopping) { sp.classList.add('pick'); sp.style.animationDuration = (HOP_MS / 1000) + 's, ' + dur.toFixed(2) + 's'; sp.style.animationDelay = ((hopStart - now) / 1000).toFixed(3) + 's, ' + bobDelay(c.id, dur, phase, now).toFixed(3) + 's'; }
   b.append(sp);
   if (UI_MODE === 'agora' && G.focus === c.id) {
     const NS = 'http://www.w3.org/2000/svg', ants = document.createElementNS(NS, 'svg'), r = document.createElementNS(NS, 'rect');
@@ -3387,7 +3404,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 17:27';
+const BUILD = '2026-12-03 17:31';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

@@ -241,6 +241,10 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
 .links { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .links path { fill: none; stroke: var(--muted); stroke-opacity: 0.55; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .links path.hot { stroke: var(--accent); stroke-opacity: 1; stroke-width: 3; }
+/* linha dos pais do slime tocado até ele: rosa leve, pulsando devagar (o brilho forte distraía, 2026-12-03) */
+.links path.kin { stroke: var(--love); stroke-width: 3; stroke-opacity: 0.35; animation: kin 1.8s ease-in-out infinite; }
+@keyframes kin { 50% { stroke-opacity: 0.75; } }
+@media (prefers-reduced-motion: reduce) { .links path.kin { animation: none; stroke-opacity: 0.6; } }
 .xnode {
   position: absolute; border-radius: 11px; white-space: nowrap; padding: 0 8px;
   background: var(--ink); color: var(--bg); font-family: var(--font-mono); font-weight: 600; font-size: 0.72rem;
@@ -267,8 +271,8 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
 @keyframes ants { to { stroke-dashoffset: -5.6; } }
 @media (prefers-reduced-motion: reduce) { .slime .ants rect { animation: none; } }
 /* pais do slime tocado: brilho rosa em volta, a cor dos corações que descem deles (o tocado tem o tracejado; o escolhido pra cruzar, a borda verde e a bolinha) */
-.slime.parent { border-color: var(--love); box-shadow: 0 0 10px 3px color-mix(in srgb, var(--love) 65%, transparent); }
-.slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 14px 4px color-mix(in srgb, var(--love) 65%, transparent); }
+.slime.parent { border-color: color-mix(in srgb, var(--love) 60%, var(--line)); box-shadow: 0 0 7px 1px color-mix(in srgb, var(--love) 30%, transparent); }
+.slime.parent[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 8px 2px color-mix(in srgb, var(--love) 30%, transparent); }
 /* escolhido pra cruzar: a bolinha com 1 ou 2 no canto, que nenhuma outra marca do cartão (pais, quase, tocado) imita; o fundo tingido forte apagava o tracejado do tocado e saiu */
 .slime .pickno { position: absolute; top: -11px; left: -11px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); border: 2px solid var(--surface); font-weight: 700; font-size: 0.85rem; line-height: 20px; text-align: center; pointer-events: none; animation: pickno 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both; }
 @keyframes pickno { 0% { transform: scale(0); } 100% { transform: scale(1); } }
@@ -308,7 +312,7 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 @keyframes nearflash { 0%, 100% { box-shadow: 0 0 0 2px var(--near); } 50% { box-shadow: 0 0 0 3px var(--near), 0 0 16px 4px var(--near); } }
 @media (prefers-reduced-motion: reduce) { .slime.fresh.near { animation: none; } }
 /* pai que também está a um traço do alvo: fica a borda amarela, e o brilho rosa dos pais vem por fora */
-.slime.near.parent, .slime.fresh.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px var(--love), 0 0 16px 6px color-mix(in srgb, var(--love) 60%, transparent); animation-name: none; }
+.slime.near.parent, .slime.fresh.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 8px 3px color-mix(in srgb, var(--love) 35%, transparent); animation-name: none; }
 /* balão de "!" que sai do cartão do filhote quase certo, junto com o susto, e some */
 .balao { position: absolute; top: -30px; left: 50%; background: #ffffff; color: #1a1c2c; border: 2px solid #1a1c2c; border-radius: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1; padding: 3px 9px 4px; pointer-events: none; opacity: 0; animation: balao 1.3s ease-out both; z-index: 3; }
 .balao::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; background: #ffffff; border-right: 2px solid #1a1c2c; border-bottom: 2px solid #1a1c2c; transform: translateX(-50%) rotate(45deg); }
@@ -2007,18 +2011,20 @@ function renderTree() {
   const hotCross = new Set();
   G.crosses.forEach((cr, i) => { if (relevant.has(cr.a) || relevant.has(cr.b) || cr.kids.some(k => relevant.has(k))) hotCross.add('x' + i); });
   const calm = [], hot = [];
-  const link = (x1, y1, x2, y2, isHot) => {
+  const fkc = G.focus && C(G.focus) && C(G.focus).parents ? G.crosses.find(cr => cr.kids.includes(G.focus)) : null;
+  const kin = [];
+  const link = (x1, y1, x2, y2, isHot, isKin) => {
     const my = (y1 + y2) / 2;
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('d', 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + my + ' ' + x2 + ' ' + my + ' ' + x2 + ' ' + y2);
-    if (isHot) { path.setAttribute('class', 'hot'); hot.push(path); } else calm.push(path);
+    if (isKin) { path.setAttribute('class', 'kin'); kin.push(path); } else if (isHot) { path.setAttribute('class', 'hot'); hot.push(path); } else calm.push(path);
   };
   xn.forEach(n => {
     const cr = G.crosses[n.i], h = hotCross.has(n.id);
-    [cr.a, cr.b].forEach(p => { const q = pos.get(p); link(q.x + CW / 2, q.y + CH, n.cx, n.cy - XH / 2, h && (relevant.has(p) || cr.kids.some(k => relevant.has(k)))); });
-    cr.kids.forEach(k => { const q = pos.get(k); link(n.cx, n.cy + XH / 2, q.x + CW / 2, q.y, h && (relevant.has(k) || relevant.has(cr.a) || relevant.has(cr.b))); });
+    [cr.a, cr.b].forEach(p => { const q = pos.get(p); link(q.x + CW / 2, q.y + CH, n.cx, n.cy - XH / 2, h && (relevant.has(p) || cr.kids.some(k => relevant.has(k))), cr === fkc); });
+    cr.kids.forEach(k => { const q = pos.get(k); link(n.cx, n.cy + XH / 2, q.x + CW / 2, q.y, h && (relevant.has(k) || relevant.has(cr.a) || relevant.has(cr.b)), cr === fkc && k === G.focus); });
   });
-  svg.append(...calm, ...hot);
+  svg.append(...calm, ...hot, ...kin);
   canvas.append(svg);
   BIRTH = new Map();
   G.crosses.forEach(cr => cr.kids.forEach((k, i) => BIRTH.set(k, i)));
@@ -3361,7 +3367,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 09:52';
+const BUILD = '2026-12-03 10:00';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

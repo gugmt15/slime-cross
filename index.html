@@ -263,7 +263,7 @@ h2 small { font-family: var(--font-body); font-size: 0.8rem; color: var(--muted)
   display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1px; color: var(--ink); min-width: 0;
 }
 .tree-canvas .slime { position: absolute; width: 80px; }
-.slime:hover { border-color: var(--ink); }
+@media (hover: hover) { .slime:hover { border-color: var(--ink); } } /* só com mouse: no celular o hover grudava no último slime tocado e deixava a borda branca (2026-12-03) */
 .slime[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); background: var(--well); }
 /* slime tocado: tracejado na cor do texto (no verde, sumia na borda do escolhido), girando em volta do cartão, pedido dele em 2026-12-03 */
 .slime .ants { position: absolute; left: -7px; top: -7px; width: calc(100% + 14px); height: calc(100% + 14px); overflow: visible; pointer-events: none; z-index: 2; }
@@ -335,6 +335,7 @@ button.tut-card.kid:hover { border-color: var(--ink); }
 .ui-verde .slime.near.parent { border-color: var(--near); box-shadow: 0 0 0 2px var(--near), 0 0 0 5px color-mix(in srgb, var(--accent) 80%, transparent); animation: none; }
 .ui-verde .links path.kin { stroke: var(--accent); stroke-opacity: 1; stroke-width: 3; animation: none; } /* fio forte e parado, como era a linha acesa até 2026-11-26 (pedido dele) */
 .ui-verde .xnode.kin { background: var(--accent); color: var(--accent-ink); }
+.ui-verde .slime.near[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent), 0 0 0 5px var(--near); }
 .ui-switch { position: fixed; right: 8px; bottom: 110px; z-index: 70; border: 1.5px dashed #1a1c2c; color: #1a1c2c; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; font-weight: 700; }
 /* balão de "!" que sai do cartão do filhote quase certo, junto com o susto, e some */
 .balao { position: absolute; top: -30px; left: 50%; background: #ffffff; color: #1a1c2c; border: 2px solid #1a1c2c; border-radius: 8px; font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; line-height: 1; padding: 3px 9px 4px; pointer-events: none; opacity: 0; animation: balao 1.3s ease-out both; z-index: 3; }
@@ -2119,7 +2120,7 @@ function playOrigin(parents, node, kid, kidSprite) {
       el.remove();
       if (--left === 0) {
         svg.remove();
-        if (kidSprite && kidSprite.isConnected && kidSprite.animate) kidSprite.animate([
+        if (!UI_CALMO() && kidSprite && kidSprite.isConnected && kidSprite.animate) kidSprite.animate([
           { transform: 'scale(1.18, 0.82)' }, { transform: 'translateY(-9px) scale(0.92, 1.1)' }, { transform: 'translateY(0) scale(1.08, 0.92)' }, { transform: 'scale(1)' }
         ], { duration: 480, easing: 'ease-out' });
       }
@@ -3382,7 +3383,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 17:14';
+const BUILD = '2026-12-03 17:20';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

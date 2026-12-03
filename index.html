@@ -1897,7 +1897,10 @@ function makeCard(c) {
   }
   /* cada slime balança no ritmo e na fase dele, sempre os mesmos (antes era sorteado a cada toque e vários ficavam juntos) */
   const ph = hashStr(c.id), dur = 1.2 + (ph % 7) * 0.07, phase = -((ph >>> 3) % 97) / 97 * dur;
-  if (!(fresh.has(c.id) && isWin)) { sp.style.animationDuration = (isSad && !fresh.has(c.id) ? dur * 1.8 : dur).toFixed(2) + 's'; sp.style.animationDelay = phase.toFixed(2) + 's'; }
+  /* a fase segue o relógio: quando a árvore é redesenhada (escolher, desmarcar), o slime continua o balanço de onde estava,
+     em vez de voltar ao começo e dar um tranco (2026-12-03) */
+  const bobDur = isSad && !fresh.has(c.id) ? dur * 1.8 : dur, bobAt = -(((performance.now() / 1000) - phase) % bobDur);
+  if (!(fresh.has(c.id) && isWin)) { sp.style.animationDuration = bobDur.toFixed(2) + 's'; sp.style.animationDelay = bobAt.toFixed(3) + 's'; }
   /* filhote que nasce a um traço do alvo leva um susto: pula com cara de surpresa e depois volta ao normal */
   if (fresh.has(c.id) && c.parents && !isWin && isNear(V, c.p, t)) {
     const at = (KID_START + birthIdx(c) * KID_GAP + KID_GROW) * 1000;
@@ -3383,7 +3386,7 @@ document.querySelector('.home-title').addEventListener('click', () => {
 /* Versão publicada. O gancho de commit do repositório (pre-commit) troca esta data a cada commit que mexe no index.html
    e grava a mesma em version.txt. O app da tela de início do iPhone fica parado na memória e não recarrega sozinho:
    quando ele volta pra frente da tela, confere version.txt e recarrega se houver versão nova. */
-const BUILD = '2026-12-03 17:20';
+const BUILD = '2026-12-03 17:23';
 async function checkVersion() {
   try {
     const r = await fetch('/version.txt?t=' + Date.now(), { cache: 'no-store' });

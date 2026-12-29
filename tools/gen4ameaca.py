@@ -104,6 +104,7 @@ def evaluate(starters, t, key, ev, reps=8):
 
 if __name__ == '__main__':
     # uso: python gen4ameaca.py [quantos] [semente] [primeiro número] [arquivo]
+    # nº 102 a 201: 100 20261230 3000 daily4b.json
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 90
     SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 20261016
     START = int(sys.argv[3]) if len(sys.argv) > 3 else 1000

@@ -94,23 +94,36 @@ def evaluate(starters, t, key, reps=8):
 
 
 if __name__ == '__main__':
+    # uso: python gen100.py [quantos] [semente] [primeiro número] [arquivo] [listas anteriores...]
+    # nº 2 a 101: sem argumentos · nº 102 a 201: 100 20261229 1000 list2.json list1.json
+    # com listas anteriores, não repete os mesmos três iniciais (em qualquer ordem) com o mesmo alvo
     N = int(sys.argv[1]) if len(sys.argv) > 1 else 100
-    rng = random.Random(20261006)
-    out, tried, prev_t = [], 0, None
+    SEED = int(sys.argv[2]) if len(sys.argv) > 2 else 20261006
+    START = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    OUT = sys.argv[4] if len(sys.argv) > 4 else 'list100.json'
+    canon = lambda s, t: (tuple(sorted(s)), t)
+    PREV = sys.argv[5:]
+    seen = {canon(o['s'], o['t']) for f in PREV for o in json.load(open(f))}
+    rng = random.Random(SEED)
+    out, tried, prev_t = [], START, None
     while len(out) < N:
         tried += 1
         key = 'lista1:' + str(tried)
         starters, t, W = candidate(rng, key)
         if t == prev_t:
             continue
+        c = canon([''.join(str(a) + str(b) for a, b in s) for s in starters], ''.join(map(str, t)))
+        if PREV and c in seen:
+            continue
         pi, pr, avg = evaluate(starters, t, key)
         if not (0.5 <= pi <= 0.95 and pr <= 0.25):
             continue
         out.append({'k': key, 's': [''.join(str(a) + str(b) for a, b in s) for s in starters], 't': ''.join(map(str, t)), 'pi': pi, 'pr': pr, 'avg': avg})
         prev_t = t
-    json.dump(out, open('list100.json', 'w'), separators=(',', ':'))
+        seen.add(c)
+    json.dump(out, open(OUT, 'w'), separators=(',', ':'))
     pis = [o['pi'] for o in out]; prs = [o['pr'] for o in out]; avgs = [o['avg'] for o in out if o['avg']]
     from collections import Counter
-    print('candidatos testados:', tried, 'aceitos:', len(out))
+    print('candidatos testados:', tried - START, 'aceitos:', len(out))
     print('intuitivo vence em média %.0f%%, ao acaso %.0f%%, cruzamentos médios do intuitivo %.2f' % (100 * sum(pis) / len(pis), 100 * sum(prs) / len(prs), sum(avgs) / len(avgs)))
     print('alvos:', Counter(o['t'] for o in out).most_common())
